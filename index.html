@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>n8n Flow Audit — Local workflow toolkit</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0b0d13;
+        color: #f5f6fc;
+        font:
+          15px/1.55 system-ui,
+          sans-serif;
+        color-scheme: dark;
+        --line: #292d39;
+        --muted: #a2a8bb;
+        --accent: #ff7968;
+      }
+      header,
+      footer {
+        border-bottom: 1px solid var(--line);
+      }
+      .wrap {
+        width: min(1120px, 92%);
+        margin: auto;
+      }
+      .row,
+      button,
+      a,
+      .badge {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .spread {
+        justify-content: space-between;
+      }
+      .bar {
+        height: 73px;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.7px;
+      }
+      .brand svg {
+        width: 39px;
+        height: 39px;
+        color: var(--accent);
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover {
+        color: var(--accent);
+      }
+      .bar .row:last-child {
+        gap: 23px;
+      }
+      .badge {
+        font-size: 13px;
+        color: #73dbb2;
+      }
+      .badge:before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 10px #65ffbc66;
+      }
+      button,
+      .github {
+        font: 600 14px system-ui;
+        color: inherit;
+        border: 1px solid #373b48;
+        background: #1b1e28;
+        border-radius: 9px;
+        padding: 11px 17px;
+        cursor: pointer;
+        justify-content: center;
+        transition: 0.16s;
+      }
+      button:hover,
+      .github:hover {
+        background: #282d3b;
+        border-color: #74798b;
+      }
+      .github {
+        padding: 8px 14px;
+        background: transparent;
+      }
+      .primary {
+        background: #ff7968;
+        color: #220f12;
+        border-color: #ff9487;
+      }
+      .primary:hover {
+        background: #ff998a;
+      }
+      .hero {
+        min-height: 242px;
+        position: relative;
+      }
+      .art svg {
+        width: 24px;
+        height: 24px;
+      }
+      .art {
+        width: 42%;
+        height: auto;
+        background:
+          radial-gradient(ellipse, #ff786710, transparent 69%),
+          radial-gradient(#333441 1px, transparent 1px) center/16px 16px;
+        mask-image: linear-gradient(
+          90deg,
+          transparent,
+          #000 10%,
+          #000 90%,
+          transparent
+        );
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(32px, 4vw, 54px);
+        letter-spacing: -0.056em;
+        line-height: 1.14;
+        margin-bottom: 15px;
+      }
+      em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      p,
+      small,
+      footer {
+        color: var(--muted);
+      }
+      .hero p {
+        font-size: 17px;
+        max-width: 500px;
+      }
+      #drop {
+        border: 1.5px dashed #87534f;
+        border-radius: 17px;
+        text-align: center;
+        background:
+          radial-gradient(ellipse at top, #ff796810, transparent 72%), #14151e;
+        padding: 28px 12px;
+      }
+      #drop.over {
+        background: #37232b;
+        border-color: var(--accent);
+      }
+      .tile {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: color-mix(in srgb, currentColor 11%, transparent);
+        flex: none;
+      }
+      .tile svg {
+        width: 24px;
+        height: 24px;
+      }
+      #drop .tile {
+        margin: 0 auto 10px;
+        color: var(--accent);
+        width: 50px;
+        height: 50px;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.65px;
+      }
+      #drop p {
+        font-size: 14px;
+        margin: 3px 0 18px;
+      }
+      #drop .row {
+        justify-content: center;
+      }
+      h3 {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 26px 0 13px;
+      }
+      .samples,
+      .inputs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .samples button {
+        background: #141720;
+        justify-content: flex-start;
+        text-align: left;
+        padding: 18px 16px;
+        border-radius: 13px;
+        border-color: var(--line);
+        gap: 13px;
+        line-height: 1.45;
+      }
+      .samples button:hover,
+      .samples button.active {
+        border-color: #ba7067;
+        background: #1e1b23;
+      }
+      .samples small {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        font-weight: 450;
+      }
+      .samples button > svg {
+        margin-left: auto;
+        color: var(--muted);
+      }
+      #audit,
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #13161f;
+        margin: 32px auto;
+        overflow: hidden;
+      }
+      .pad {
+        padding: 23px 26px;
+      }
+      .title {
+        font-weight: 650;
+        font-size: 19px;
+        letter-spacing: -0.4px;
+      }
+      .tag {
+        font: 600 11px system-ui;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #79e0bb;
+      }
+      .meta {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      nav {
+        display: flex;
+        border-bottom: 1px solid var(--line);
+        padding: 0 20px;
+        gap: 15px;
+        overflow: auto;
+      }
+      nav button {
+        white-space: nowrap;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        border-bottom: 2px solid transparent;
+        color: var(--muted);
+        padding: 12px;
+      }
+      nav button.active {
+        color: var(--accent);
+        border-color: currentColor;
+      }
+      .scroll {
+        overflow: auto;
+        max-height: 420px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        text-align: left;
+      }
+      th,
+      td {
+        padding: 11px;
+        border-bottom: 1px solid var(--line);
+        overflow-wrap: anywhere;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+        background: #191c27;
+      }
+      code,
+      pre {
+        font: 13px/1.6 monospace;
+        color: #bec7de;
+      }
+      pre,
+      textarea,
+      input {
+        background: #0b0e16;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 14px;
+        overflow: auto;
+        max-height: 390px;
+      }
+      #panel p {
+        margin: 12px 0;
+        font-size: 14px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        font-size: 16px;
+        color: inherit;
+      }
+      label {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      dialog {
+        width: min(580px, 94%);
+        padding: 24px;
+        margin: auto;
+      }
+      dialog::backdrop {
+        background: #000a;
+      }
+      textarea {
+        height: 38vh;
+        margin: 16px 0;
+      }
+      .warn,
+      #error {
+        color: #ffb381;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        padding: 24px 0;
+      }
+      footer a {
+        display: inline;
+        color: white;
+      }
+      .actions {
+        flex-wrap: wrap;
+      }
+      #toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #e6fbee;
+        color: #102219;
+        border-radius: 10px;
+        padding: 10px 18px;
+      }
+      #toast:empty,
+      [hidden] {
+        display: none;
+      }
+      summary {
+        cursor: pointer;
+        margin: 14px 0;
+      }
+      #name {
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 960px) {
+        .samples {
+          gap: 8px;
+        }
+        .samples button {
+          padding: 13px 10px;
+        }
+        .samples button > svg {
+          display: none;
+        }
+        .hero {
+          min-height: 215px;
+        }
+        .hero p {
+          font-size: 15px;
+        }
+      }
+      @media (max-width: 760px) {
+        .samples,
+        .inputs {
+          grid-template-columns: 1fr;
+        }
+        .samples button > svg {
+          display: block;
+        }
+        .art,
+        .github span {
+          display: none;
+        }
+        .hero {
+          min-height: 0;
+          padding: 35px 0;
+        }
+        .bar {
+          height: 62px;
+        }
+        .bar .row:last-child {
+          gap: 10px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .brand svg {
+          width: 30px;
+        }
+        .badge {
+          font-size: 11px;
+        }
+        .github,
+        button {
+          padding: 10px;
+          font-size: 13px;
+        }
+        .pad {
+          padding: 16px;
+        }
+        .pad.spread,
+        footer .row {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        nav {
+          padding: 0 6px;
+          gap: 2px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .samples small {
+          margin-top: 1px;
+        }
+        #drop {
+          padding: 22px 6px;
+        }
+        #drop p {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row spread bar">
+        <div class="brand row"><i data-i="network"></i>n8n Flow Audit</div>
+        <div class="row">
+          <span class="badge">Runs locally</span
+          ><a
+            class="github"
+            href="https://github.com/AdilTajdar4/n8n-flow-audit"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub repository"
+            ><i data-i="git"></i><span>GitHub</span></a
+          >
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="row spread hero">
+        <div>
+          <h1>Audit your <em>n8n</em> workflow</h1>
+          <p>
+            Sanitize sensitive data, estimate LLM costs, and generate Mermaid
+            diagrams. All in your browser.
+          </p>
+        </div>
+        <svg class="art" viewBox="0 0 480 210" aria-hidden="true">
+          <defs>
+            <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="10" />
+            </filter>
+          </defs>
+          <g fill="none" stroke-width="2" stroke="#ff8375">
+            <path
+              d="M92 105H202M125 105C160 105 135 42 174 42H310Q328 42 328 62V75M125 105C160 105 135 168 174 168H310Q328 168 328 148V135"
+              opacity=".65"
+            />
+            <path d="M248 105H386" stroke="#6cdcb5" />
+          </g>
+          <g id="boxes"></g>
+        </svg>
+      </section>
+      <section id="drop">
+        <span class="tile"><i data-i="upload"></i></span>
+        <h2>Drop your workflow JSON here</h2>
+        <p>Your workflow stays on your device. No uploads, ever.</p>
+        <div class="row">
+          <button class="primary" id="browse">
+            <i data-i="folder"></i>Choose file</button
+          ><button id="paste"><i data-i="paste"></i>Paste JSON</button>
+        </div>
+        <input hidden type="file" id="file" accept=".json,application/json" />
+        <div role="alert" id="error"></div>
+      </section>
+      <h3>Try a sample workflow</h3>
+      <div class="samples" id="samples"></div>
+      <section id="audit">
+        <div class="row spread pad">
+          <div>
+            <div class="tag" id="status"></div>
+            <div class="title" id="name"></div>
+          </div>
+          <span class="meta" id="meta"></span>
+        </div>
+        <nav id="tabs"></nav>
+        <div id="panel" class="pad"></div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap row spread">
+        <span
+          >Built by
+          <a href="https://github.com/AdilTajdar4" rel="noreferrer"
+            >Adil Tajdar ↗</a
+          >
+          for production n8n + AI workflow builds.</span
+        ><span>Free & open source · MIT</span>
+      </div>
+    </footer>
+    <dialog id="modal">
+      <h2>Paste workflow JSON</h2>
+      <textarea
+        id="raw"
+        spellcheck="false"
+        aria-label="Workflow JSON"
+        placeholder='{"nodes": [...], "connections": {...}}'
+      ></textarea>
+      <div role="alert" class="warn" id="invalid"></div>
+      <div class="row">
+        <button class="primary" id="load">Audit workflow</button
+        ><button id="cancel">Cancel</button>
+      </div>
+    </dialog>
+    <div role="status" id="toast"></div>
+    <script id="core">
+      "use strict";
+      function validate(w) {
+        if (Array.isArray(w) && w.length === 1) w = w[0];
+        if (
+          !Array.isArray(w?.nodes) ||
+          w.nodes.some(
+            (n) => typeof n?.name !== "string" || typeof n.type !== "string",
+          ) ||
+          new Set(w.nodes.map((n) => n.name)).size !== w.nodes.length
+        )
+          throw Error("Invalid nodes");
+        if (
+          w.connections != null &&
+          (typeof w.connections !== "object" || Array.isArray(w.connections))
+        )
+          throw Error("Invalid connections");
+        return w;
+      }
+      function sanitize(w) {
+        const changes = [],
+          names = new Map(),
+          used = new Set();
+        function log(path, rule, replacement) {
+          changes.push({ path, rule, replacement });
+          return replacement;
+        }
+        function clean(s, path) {
+          const rules = [
+            [
+              /\b(?:https?|ftp|wss?):\/\/[^\s"'<>\\]+|\bwww\.[^\s"'<>]+/gi,
+              "URL",
+            ],
+            [/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/gi, "Email"],
+            [/\bBearer\s+[^\s"'\x60,;}]+/gi, "Bearer token"],
+            [
+              /\b(?:sk[-_]|pk_live_|rk_live_|gh[pousr]_|github_pat_|xox[baprs]-|AIza|AKIA|eyJ)[\w.=-]{4,}/g,
+              "API token",
+            ],
+            [
+              /(?:x[-_])?(?:api[-_ ]?key|access[-_]?token|token|secret|password|authorization)["']?\s*[:=]\s*["']?[^\s"',;}]+/gi,
+              "Inline secret",
+            ],
+          ];
+          for (const [pattern, rule] of rules)
+            s = s.replace(pattern, () => log(path, rule, "[REDACTED]"));
+          return s;
+        }
+        w.nodes.forEach((n, i) => {
+          let name = clean(n.name, "/nodes/" + i + "/name");
+          const cleaned = name;
+          while (used.has(name)) name += " " + (i + 1);
+          if (name !== cleaned)
+            log("/nodes/" + i + "/name", "Node label", name);
+          used.add(name);
+          names.set(n.name, name);
+        });
+        function visit(v, p = "", hook = false) {
+          if (typeof v === "string") {
+            if (
+              /^\/nodes\/\d+\/name$/.test(p) ||
+              (/^\/connections\//.test(p) && p.endsWith("/node"))
+            ) {
+              const mapped = names.get(v);
+              if (
+                p.startsWith("/connections/") &&
+                mapped !== undefined &&
+                mapped !== v
+              )
+                log(p, "Node reference", mapped);
+              return mapped ?? clean(v, p);
+            }
+            return clean(v, p);
+          }
+          if (Array.isArray(v))
+            return v.map((x, i) => visit(x, p + "/" + i, hook));
+          if (!v || typeof v !== "object") return v;
+          const out = Object.create(null);
+          const header =
+            typeof (v.name || v.key || "") === "string" &&
+            /^(?:x[-_])?(authorization|api[-_]?key|cookie|token|.*secret|.*token|.*password)$/i.test(
+              v.name || v.key || "",
+            );
+          for (const [k, x] of Object.entries(v)) {
+            let key =
+              p === "/connections" && names.has(k)
+                ? names.get(k)
+                : clean(k, p + "/<key>");
+            while (Object.hasOwn(out, key)) key += "_";
+            const path =
+                p + "/" + key.replaceAll("~", "~0").replaceAll("/", "~1"),
+              field = k.toLowerCase().replace(/[^a-z0-9]/g, "");
+            if (p === "/connections" && key !== k)
+              log(path, "Connection key", key);
+            let remove;
+            if (p !== "/connections") {
+              if (/^credentials?$/.test(field)) remove = "Credentials";
+              else if (
+                /^(meta|metadata|instanceid|versionid|owner|shared|createdby|updatedby|createdat|updatedat|tags|pindata|staticdata|personaldata|user|users|ownerid|authorid|lastmodifiedby|credentialsid|userid|username|firstname|lastname|fullname|phone|notes|author|projectid|webhookid)$/.test(
+                  field,
+                ) ||
+                (!p && field === "id")
+              )
+                remove = "Private metadata";
+            }
+            if (remove) {
+              log(path, remove, "Removed");
+              continue;
+            }
+            let rule;
+            if (p !== "/connections") {
+              if (/webhook(url|path)/.test(field) || (hook && field === "path"))
+                rule = "Webhook";
+              else if (
+                /(apikey|token|password|passwd|secret|privatekey|authorization|cookie|email|credentialid|credentialname|accesskey)$/.test(
+                  field,
+                ) ||
+                (header && field === "value")
+              )
+                rule = "Sensitive field";
+            }
+            out[key] = rule
+              ? log(path, rule, "[REDACTED]")
+              : visit(
+                  x,
+                  path,
+                  hook ||
+                    (typeof v.type === "string" && /webhook/i.test(v.type)),
+                );
+          }
+          return out;
+        }
+        return { workflow: visit(w), changes };
+      }
+      function edges(w) {
+        const ids = new Map(w.nodes.map((n, i) => [n.name, i])),
+          list = [];
+        for (const [src, ports] of Object.entries(w.connections || {})) {
+          if (!ids.has(src)) continue;
+          for (const [kind, groups] of Object.entries(ports || {})) {
+            if (!Array.isArray(groups)) continue;
+            groups.forEach((group, b) => {
+              if (Array.isArray(group))
+                for (const item of group)
+                  if (ids.has(item?.node))
+                    list.push([
+                      ids.get(src),
+                      ids.get(item.node),
+                      kind,
+                      b,
+                      groups.length,
+                    ]);
+            });
+          }
+        }
+        return list;
+      }
+      function mermaid(w) {
+        const label = (s) =>
+          s.replace(
+            /[^\p{L}\p{N} ._+-]/gu,
+            (c) => "#" + c.codePointAt(0) + ";",
+          );
+        return [
+          "flowchart LR",
+          ...w.nodes.map(
+            (n, i) => "  N" + i + '["' + label(n.name || "Node " + i) + '"]',
+          ),
+          ...edges(w).map(
+            ([a, b, k, i, count]) =>
+              "  N" +
+              a +
+              (k === "main"
+                ? " -->" + (count > 1 ? "|Output " + (i + 1) + "|" : "")
+                : " -.->|" + label(k) + "|") +
+              " N" +
+              b,
+          ),
+        ].join("\n");
+      }
+      const rates = {
+        "gpt-4.1-mini": [0.4, 1.6],
+        "gpt-4o-mini": [0.15, 0.6],
+        "gpt-4o": [2.5, 10],
+        "claude-sonnet-4": [3, 15],
+        "claude-haiku-4-5": [1, 5],
+        "gemini-2.5-flash": [0.3, 2.5],
+      };
+      function estimate(w, runs, input, output) {
+        const models = [],
+          risks = [],
+          deg = w.nodes.map(() => 0),
+          adj = w.nodes.map(() => []);
+        for (const [a, b] of edges(w)) {
+          deg[b]++;
+          adj[a].push(b);
+        }
+        const q = deg.flatMap((d, i) => (d ? [] : [i]));
+        for (const i of q) for (const j of adj[i]) if (!--deg[j]) q.push(j);
+        if (q.length < w.nodes.length)
+          risks.push("Cycle detected. Verify a termination condition.");
+        for (const n of w.nodes) {
+          if (n.disabled) continue;
+          if (n.retryOnFail)
+            risks.push(
+              n.name +
+                " retries on failure. Check the attempt limit and backoff.",
+            );
+          if (/splitInBatches|loopOverItems/i.test(n.type))
+            risks.push(n.name + " can multiply calls. Check the item count.");
+          if (/\.agent$/i.test(n.type) && !n.parameters?.options?.maxIterations)
+            risks.push(n.name + " has no explicit iteration cap.");
+          const p = n.parameters || {},
+            raw = p.modelId ?? p.modelName ?? p.model ?? "",
+            model = String(raw?.value ?? raw).toLowerCase();
+          const http = /httpRequest/i.test(n.type);
+          const hint = (
+            n.type +
+            " " +
+            (http ? n.name : "") +
+            " " +
+            model +
+            " " +
+            (http ? JSON.stringify(p) : "")
+          ).toLowerCase();
+          if (!http && !/openai|anthropic|gemini|lmchat/i.test(n.type))
+            continue;
+          const fallback = /anthropic|claude/.test(hint)
+            ? "claude-sonnet-4"
+            : /gemini|generativelanguage/.test(hint)
+              ? "gemini-2.5-flash"
+              : /openai|gpt|chat\/completions|openrouter|\/v1\/(messages|responses)/.test(
+                    hint,
+                  )
+                ? "gpt-4.1-mini"
+                : null;
+          if (!fallback) continue;
+          const match = Object.keys(rates).find((m) =>
+              (model || (http ? hint : "")).includes(m),
+            ),
+            rate = match || fallback,
+            [a, b] = rates[rate];
+          models.push({
+            name: n.name,
+            rate,
+            assumed: !match,
+            cost: (runs * (a * input + b * output)) / 1e6,
+          });
+        }
+        return { models, risks, total: models.reduce((s, m) => s + m.cost, 0) };
+      }
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const paths = {
+        network:
+          "M6 12h3c3 0 2-6 5-6h2M9 12c3 0 2 6 5 6h2M16 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M16 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M1 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0",
+        git: "M9 22v-4c-4 1-4-2-6-2m12 6v-4q0-2-1-2c5-.5 7-3 7-7q0-2-2-4l-.2-3-4 1.5q-3-1-6 0L5 2v3Q3 7 3 9c0 4 2 6.5 7 7q-1 1-1 2",
+        upload: "M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5",
+        folder: "M2 18V5h8l2 2h8v4M2 19l3-8h17l-3 8Z",
+        paste: "M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h4",
+        file: "M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5",
+        users:
+          "M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M1 20v-2q0-4 7-4t7 4v2m1-16q6 4 0 8m2 3q5 0 4 5",
+        bot: "M4 8h16v12H4zM12 8V4h-2M1 13v3m22-3v3M9 13v2m6-2v2",
+        arrow: "M4 12h16m-6-6 6 6-6 6",
+        shield: "M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6",
+        cost: "M18 6q-11-5-11 2c0 6 11 2 11 8q0 7-12 2M12 2v20",
+        code: "M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
+        bolt: "M14 2 4 14h7l-1 8 10-12h-7z",
+        download: "M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5",
+        copy: "M8 8h13v13H8zM4 16H3V3h13v1",
+      };
+      const icon = (k) =>
+        '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+        paths[k] +
+        '"/></svg>';
+      document
+        .querySelectorAll("[data-i]")
+        .forEach((el) => (el.outerHTML = icon(el.dataset.i)));
+      $("boxes").innerHTML = [
+        [68, 105, "bolt", "#ff816e", 55],
+        [218, 42, "code", "#b49aff", 49],
+        [218, 105, "bot", "#ff816e", 49],
+        [218, 168, "cost", "#74baff", 49],
+        [328, 105, "shield", "#69e4b5", 68],
+        [414, 105, "file", "#69e4b5", 46],
+      ]
+        .map(
+          ([x, y, k, c, s]) =>
+            `<g transform="translate(${x},${y})" color="${c}"><circle r="${s / 2}" fill="currentColor" opacity=".18" filter="url(#glow)"/><rect x="-${s / 2}" y="-${s / 2}" width="${s}" height="${s}" rx="12" fill="#171a24" stroke="currentColor"/><rect x="-${s / 2}" y="-${s / 2}" width="${s}" height="${s}" rx="12" fill="currentColor" opacity=".08"/><g transform="scale(${s / 45}) translate(-12 -12)">${icon(k).replace("<svg ", '<svg width="24" height="24" ')}</g>${[-1, 1].map((d) => '<circle cx="' + (d * s) / 2 + '" r="3.5" fill="#131620" stroke="currentColor" stroke-width="2"/>').join("")}</g>`,
+        )
+        .join("");
+      const esc = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      function sample(name, defs, links) {
+        const nodes = defs.map(
+          ([name, type, parameters = {}, cred, extra], i) => ({
+            name,
+            type: (type.startsWith("@") ? "" : "n8n-nodes-base.") + type,
+            parameters,
+            typeVersion: 1,
+            position: [200 * i, 200],
+            ...(cred && {
+              credentials: {
+                [cred]: { id: "demo-" + i, name: "Team " + cred },
+              },
+            }),
+            ...extra,
+          }),
+        );
+        const connections = {};
+        for (const [a, b, port = 0, kind = "main"] of links) {
+          const groups = ((connections[nodes[a].name] ??= {})[kind] ??= []);
+          (groups[port] ??= []).push({
+            node: nodes[b].name,
+            type: kind,
+            index: 0,
+          });
+        }
+        return {
+          name,
+          nodes,
+          connections,
+          meta: { instanceId: "example-local" },
+        };
+      }
+      const ai = "@n8n/n8n-nodes-langchain.";
+      const samples = [
+        sample(
+          "Invoice PDF-to-Sheets AI Pipeline",
+          [
+            [
+              "Invoice inbox",
+              "gmailTrigger",
+              { filters: { q: "has:attachment filename:pdf" } },
+              "gmailOAuth2",
+            ],
+            [
+              "Download PDF",
+              "gmail",
+              {
+                operation: "get",
+                messageId: "={{ $json.id }}",
+                options: { downloadAttachments: true },
+              },
+              "gmailOAuth2",
+            ],
+            ["Read invoice", "extractFromFile", { operation: "pdf" }],
+            [
+              "Extract line items",
+              ai + "openAi",
+              {
+                modelId: { value: "gpt-4.1-mini" },
+                prompt:
+                  "Extract vendor, total and invoice date from {{ $json.text }}",
+              },
+              "openAiApi",
+            ],
+            [
+              "Validate total",
+              "if",
+              {
+                conditions: {
+                  number: [
+                    {
+                      value1: "={{ $json.total }}",
+                      operation: "larger",
+                      value2: 0,
+                    },
+                  ],
+                },
+              },
+            ],
+            [
+              "Append invoice",
+              "googleSheets",
+              {
+                operation: "append",
+                documentId: "https://docs.google.com/spreadsheets/d/demo",
+              },
+              "googleSheetsOAuth2Api",
+            ],
+            [
+              "Notify finance",
+              "gmail",
+              {
+                sendTo: "finance@example.org",
+                subject: "Review missing invoice total",
+              },
+              "gmailOAuth2",
+            ],
+          ],
+          [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [3, 4],
+            [4, 5],
+            [4, 6, 1],
+          ],
+        ),
+        sample(
+          "Lead Enrichment + Slack Router",
+          [
+            [
+              "New lead",
+              "webhook",
+              { path: "sales-leads", httpMethod: "POST" },
+            ],
+            [
+              "Enrich company",
+              "httpRequest",
+              {
+                url: "https://example.org/enrich",
+                headerParameters: {
+                  parameters: [
+                    { name: "Authorization", value: "Bearer demo-access" },
+                  ],
+                },
+              },
+              null,
+              { retryOnFail: true },
+            ],
+            [
+              "Score lead",
+              "httpRequest",
+              {
+                url: "https://api.anthropic.com/v1/messages",
+                method: "POST",
+                model: "claude-sonnet-4",
+                apiKey: "demo",
+              },
+            ],
+            [
+              "High intent",
+              "if",
+              {
+                conditions: {
+                  number: [
+                    {
+                      value1: "={{ $json.score }}",
+                      operation: "larger",
+                      value2: 80,
+                    },
+                  ],
+                },
+              },
+            ],
+            ["Alert sales", "slack", { channel: "#sales" }, "slackApi"],
+            ["Nurture queue", "slack", { channel: "#marketing" }, "slackApi"],
+          ],
+          [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [3, 4],
+            [3, 5, 1],
+          ],
+        ),
+        sample(
+          "Support Ticket Triage Agent",
+          [
+            [
+              "Ticket received",
+              "webhook",
+              { path: "support", httpMethod: "POST" },
+            ],
+            [
+              "Triage agent",
+              ai + "agent",
+              {
+                text: "Classify urgency and draft a reply for {{ $json.body }}",
+              },
+            ],
+            [
+              "Gemini chat",
+              ai + "lmChatGoogleGemini",
+              { modelName: "models/gemini-2.5-flash" },
+              "googlePalmApi",
+            ],
+            [
+              "Ticket history",
+              ai + "memoryBufferWindow",
+              { contextWindowLength: 5 },
+            ],
+            [
+              "Urgent",
+              "if",
+              { conditions: { boolean: [{ value1: "={{ $json.urgent }}" }] } },
+            ],
+            ["Escalate", "slack", { channel: "#on-call" }, "slackApi"],
+            ["Save draft", "zendesk", { operation: "update" }, "zendeskApi"],
+          ],
+          [
+            [0, 1],
+            [2, 1, 0, "ai_languageModel"],
+            [3, 1, 0, "ai_memory"],
+            [1, 4],
+            [4, 5],
+            [4, 6, 1],
+          ],
+        ),
+      ];
+      let current,
+        safe,
+        changes,
+        tab = 0,
+        values = [1000, 2000, 500],
+        timer;
+      function notify(s) {
+        $("toast").textContent = s;
+        clearTimeout(timer);
+        timer = setTimeout(() => ($("toast").textContent = ""), 2400);
+      }
+      function show(w, scroll = true) {
+        const result = sanitize(validate(w));
+        current = w;
+        safe = result.workflow;
+        changes = result.changes;
+        tab = 0;
+        $("error").textContent = "";
+        $("name").textContent = safe.name || "Untitled workflow";
+        $("status").textContent = samples.includes(w)
+          ? "Sample workflow"
+          : "Local workflow";
+        $("meta").textContent =
+          w.nodes.length +
+          " nodes  ·  " +
+          edges(w).length +
+          " connections  ·  " +
+          changes.length +
+          " redactions";
+        [...$("samples").children].forEach((b, i) =>
+          b.classList.toggle("active", samples[i] === w),
+        );
+        render();
+        if (scroll) $("audit").scrollIntoView({ behavior: "smooth" });
+      }
+      samples.forEach((w, i) => {
+        const b = document.createElement("button");
+        b.innerHTML =
+          '<span class="tile" style="color:' +
+          ["#ff9079", "#b699ff", "#69daca"][i] +
+          '">' +
+          icon(["file", "users", "bot"][i]) +
+          "</span><span>" +
+          w.name +
+          "<small>" +
+          w.nodes.length +
+          " nodes · " +
+          ["OpenAI", "Anthropic", "Gemini"][i] +
+          "</small></span>" +
+          icon("arrow");
+        b.onclick = () => show(w);
+        $("samples").append(b);
+      });
+      ["Sanitizer", "LLM Cost Estimator", "Mermaid & README"].forEach(
+        (s, i) => {
+          const b = document.createElement("button");
+          b.innerHTML = icon(["shield", "cost", "network"][i]) + s;
+          b.onclick = () => {
+            tab = i;
+            render();
+          };
+          $("tabs").append(b);
+        },
+      );
+      async function copy(s) {
+        try {
+          await navigator.clipboard.writeText(s);
+        } catch {
+          const area = document.createElement("textarea");
+          area.value = s;
+          document.body.append(area);
+          area.select();
+          try {
+            if (!document.execCommand("copy")) throw Error();
+          } catch {
+            notify("Clipboard unavailable. Select the preview text to copy.");
+            return;
+          } finally {
+            area.remove();
+          }
+        }
+        notify("Copied to clipboard");
+      }
+      function download(s) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([s], { type: "application/json" }),
+        );
+        a.download = "workflow.sanitized.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }
+      const table = (heads, rows) =>
+        '<div class="scroll"><table><thead><tr>' +
+        heads.map((h) => "<th>" + h + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (row) =>
+              "<tr>" +
+              row.map((cell) => "<td>" + esc(cell) + "</td>").join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</tbody></table></div>";
+      function render() {
+        [...$("tabs").children].forEach((b, i) => {
+          b.classList.toggle("active", tab === i);
+          b.setAttribute("aria-pressed", tab === i);
+        });
+        const panel = $("panel");
+        if (!tab) {
+          const json = JSON.stringify(safe, null, 2);
+          panel.innerHTML =
+            `<div class="row spread actions"><h2>${changes.length} redactions</h2><div class="row actions"><button id="dl" class="primary">${icon("download")}Download Sanitized JSON</button><button id="cj">${icon("copy")}Copy JSON</button></div></div><p>Original values are hidden. Review custom code, prompts and free text before sharing.</p>` +
+            table(
+              ["JSON path", "Rule", "Change"],
+              changes.map((c) => [c.path, c.rule, c.replacement]),
+            ) +
+            "<details><summary>Preview sanitized JSON</summary><pre>" +
+            esc(json) +
+            "</pre></details>";
+          $("dl").onclick = () => download(json);
+          $("cj").onclick = () => copy(json);
+        } else if (tab === 1) {
+          panel.innerHTML =
+            '<div class="inputs">' +
+            ["Runs / month", "Avg. input tokens", "Avg. output tokens"]
+              .map(
+                (s, i) =>
+                  "<label>" +
+                  s +
+                  '<input type="number" min="0" max="1000000000" value="' +
+                  values[i] +
+                  '"></label>',
+              )
+              .join("") +
+            '</div><div id="cost"></div>';
+          panel.querySelectorAll("input").forEach(
+            (el, i) =>
+              (el.oninput = () => {
+                values[i] = Math.min(1e9, Math.max(0, Number(el.value)));
+                updateCost();
+              }),
+          );
+          updateCost();
+        } else {
+          const graph = mermaid(safe),
+            md = (s) =>
+              String(s)
+                .replace(/[^\p{L}\p{N} ._+-]/gu, " ")
+                .replace(/_/g, "\\_");
+          const readme =
+            "# " +
+            md(safe.name || "n8n workflow") +
+            "\n\nAn n8n automation with " +
+            safe.nodes.length +
+            " nodes and " +
+            edges(safe).length +
+            " connections.\n\n" +
+            safe.nodes
+              .map(
+                (n) =>
+                  "- " + md(n.name) + " (" + md(n.type.split(".").pop()) + ")",
+              )
+              .join("\n") +
+            "\n\n## Architecture\n\n~~~mermaid\n" +
+            graph +
+            "\n~~~\n\n## Setup\n\nImport the JSON into n8n. Reconnect credentials, replace redacted values and test with sample data before activation.";
+          panel.innerHTML = [graph, readme]
+            .map(
+              (s, i) =>
+                '<div class="row spread"><h2>' +
+                ["Mermaid diagram", "README"][i] +
+                '</h2><button id="copy' +
+                i +
+                '">' +
+                icon("copy") +
+                "Copy " +
+                ["Mermaid", "README"][i] +
+                "</button></div><pre>" +
+                esc(s) +
+                "</pre>",
+            )
+            .join("");
+          $("copy0").onclick = () => copy(graph);
+          $("copy1").onclick = () => copy(readme);
+        }
+      }
+      function updateCost() {
+        if (
+          $("panel").querySelector("input:invalid") ||
+          [...$("panel").querySelectorAll("input")].some((e) => !e.value)
+        ) {
+          $("cost").textContent =
+            "Enter whole numbers between 0 and 1,000,000,000.";
+          return;
+        }
+        const { models, total, risks } = estimate(current, ...values);
+        const money = (n) => "$" + n.toFixed(n && n < 0.01 ? 6 : 2);
+        $("cost").innerHTML =
+          "<h3>Estimated monthly cost · " +
+          models.length +
+          " LLM nodes</h3><h2>" +
+          money(total) +
+          " USD</h2><p>Approximate list rates per million text tokens. Assumes one call per enabled model node per run. Branches, tools, retries, caching and agent iterations can change actual usage.</p>" +
+          table(
+            ["Node", "Rate model", "Input / output", "Monthly"],
+            models.map((m) => [
+              m.name,
+              m.rate + (m.assumed ? " (assumed)" : ""),
+              rates[m.rate].map(money).join(" / "),
+              money(m.cost),
+            ]),
+          ) +
+          "<h3>Run risks</h3>" +
+          (risks.length
+            ? risks.map((s) => '<p class="warn">' + esc(s) + "</p>").join("")
+            : "<p>No obvious retries or loops detected.</p>");
+      }
+      function parse(s) {
+        show(validate(JSON.parse(s)));
+      }
+      async function read(file) {
+        if (!file) return;
+        try {
+          parse(await file.text());
+        } catch {
+          $("error").textContent =
+            "Could not load this file. Choose a single n8n workflow JSON export.";
+        }
+      }
+      $("browse").onclick = () => $("file").click();
+      $("file").onchange = (e) => {
+        read(e.target.files[0]);
+        e.target.value = "";
+      };
+      $("paste").onclick = () => {
+        $("invalid").textContent = "";
+        $("modal").showModal();
+        $("raw").focus();
+      };
+      $("cancel").onclick = () => $("modal").close();
+      $("load").onclick = () => {
+        try {
+          parse($("raw").value);
+          $("modal").close();
+          $("raw").value = "";
+        } catch {
+          $("invalid").textContent =
+            "Paste a valid workflow object with a nodes array.";
+        }
+      };
+      document.addEventListener("paste", (e) => {
+        if (!$("modal").open && e.target.tagName !== "INPUT") {
+          try {
+            parse(e.clipboardData.getData("text"));
+          } catch {
+            $("paste").click();
+          }
+        }
+      });
+      document.ondragover = (e) => {
+        e.preventDefault();
+        $("drop").classList.add("over");
+      };
+      document.ondragleave = (e) => {
+        if (!e.relatedTarget) $("drop").classList.remove("over");
+      };
+      document.ondrop = (e) => {
+        e.preventDefault();
+        $("drop").classList.remove("over");
+        read(e.dataTransfer.files[0]);
+      };
+      show(samples[0], false);
+    </script>
+  </body>
+</html>
